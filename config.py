@@ -15,3 +15,5 @@ MAX_ROUNDS = int(os.getenv("MAX_ROUNDS", "8"))  # safety limit: max LLM calls pe
 # --- API keys ---
 # priority order: first = lecturer's key, then fallbacks
 KEY_NAMES = ["ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY_FALLBACK"]
+OPENROUTER_KEY_NAME = "OPENROUTER_API_KEY"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api"
