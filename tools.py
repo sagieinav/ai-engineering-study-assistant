@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from constants import ASSIGNMENTS, COURSES, NOTES
 import storage
+from langchain.tools import tool
 
 
 def _parse_date(value: str) -> date | None:
@@ -15,11 +16,13 @@ def _parse_date(value: str) -> date | None:
 
 # --- READ/GET TOOLS ---
 
+@tool
 def get_today() -> str:
     """Returns today's date as YYYY-MM-DD. Use before saving or comparing any date the user gives without a full year (e.g. '15.1'), or relative dates like 'next month'."""
     return date.today().isoformat()
 
 
+@tool
 def get_courses() -> list[dict] | str:
     """Returns all courses with lecturer and credits. Use to answer questions about courses, or to find the exact course name before calling another tool."""
     try:
@@ -28,6 +31,7 @@ def get_courses() -> list[dict] | str:
         return f"Error: {e}"
 
 
+@tool
 def get_assignments(course_name: str) -> list[dict] | str:
     """Returns the assignments of one course, or an error if the course doesn't exist. Use when the user asks about a specific course's assignments. course_name must match exactly a name from get_courses."""
     try:
@@ -40,6 +44,7 @@ def get_assignments(course_name: str) -> list[dict] | str:
     return [a for a in assignments if a["course"] == course_name]
 
 
+@tool
 def get_upcoming_deadlines(days: int) -> list[dict] | str:
     """Returns assignments from all courses due within the next `days` days. Use when the user asks what is due soon, this week, or this month."""
     if days < 0:
@@ -61,6 +66,7 @@ def get_upcoming_deadlines(days: int) -> list[dict] | str:
 # --- WRITE/ADD TOOLS ---
 # NOTE: no duplicate / course-exists checks on purpose
 
+@tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course. Returns a confirmation message. Use when the user asks to add or register a course."""
     if credits < 0:
@@ -79,6 +85,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     return f"Course '{name}' added"
 
 
+@tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Adds an assignment to a course. due_date must be YYYY-MM-DD. Returns a confirmation message. Use when the user asks to add an assignment, homework or exercise."""
     if weight < 0 or weight > 100:
@@ -96,6 +103,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     return f"Assignment '{title}' added to '{course_name}'"
 
 
+@tool
 def add_note(course_name: str, note: str) -> str:
     """Saves a free-text note for a course. Returns a confirmation message. Use when the user asks to remember or write down something about a course."""
     try:
@@ -108,6 +116,8 @@ def add_note(course_name: str, note: str) -> str:
     
     return f"Note added to '{course_name}'"
 
+# "Export" a list of all available tools, for easy import
+ALL_TOOLS = [get_today, get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note]
 
 if __name__ == "__main__":
     print("today:", get_today())
