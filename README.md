@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/cover-dark.png">
-  <img alt="AI Study Assistant" src="docs/media/cover.png" width="100%">
+  <img alt="AI Study Assistant" src="docs/media/cover-dark.png" width="100%">
 </picture>
 
 # AI Engineering Study Assistant
@@ -19,15 +19,15 @@ Fill in at least one API key in `.env`.
 
 ## How to Run
 
-- **Stage 1 — Direct tool check:**
+- **Stage 1: Direct tool check:**
   ```bash
   python tools.py
   ```
-  - **Stage 2 — Manual loop tool-calling:**
+- **Stage 2: Manual loop tool-calling:**
   ```bash
   python manual_loop.py
   ```
-- **Stage 3–6 — LangChain agent:**
+- **Stage 3–6: LangChain agent:**
   ```bash
   python agent.py
   ```
