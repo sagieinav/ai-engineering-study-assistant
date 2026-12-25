@@ -26,6 +26,5 @@ MODEL_CONFIGS: list[ModelConfig] = [
     ModelConfig("openai", "OPENROUTER_API_KEY", MODELS["openrouter-sonnet"], "https://openrouter.ai/api/v1"),
 ]
 
-MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1024"))  # .env values are strings
-TEMPERATURE = float(os.getenv("TEMPERATURE", "0.3"))
-MAX_ROUNDS = int(os.getenv("MAX_ROUNDS", "8"))  # safety limit: max LLM calls per question
+MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1024"))
+MAX_ROUNDS = int(os.getenv("MAX_ROUNDS", "8"))
