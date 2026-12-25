@@ -1,48 +1,8 @@
-"""The 7 course-assistant tools + JSON helpers. Plain Python, no LLM."""
-import json
-import os
+"""The 7 course-assistant tools. Plain Python, no LLM."""
 from datetime import date, timedelta
-from pathlib import Path
 
-DATA_FOLDER = Path(__file__).parent / "data"
-COURSES = "courses.json"
-ASSIGNMENTS = "assignments.json"
-NOTES = "notes.json"
-
-
-# --- helpers ---
-
-# read a JSON list from DATA_FOLDER
-# missing or empty file -> empty list; broken file -> clear error (never overwrite it with [])
-def _load(filename: str) -> list:
-    path = DATA_FOLDER / filename
-    if not path.exists():
-        return []
-    text = path.read_text(encoding="utf-8")
-    if not text.strip():  # empty file
-        return []
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"{filename} is not valid JSON: {e}") from e
-    if not isinstance(data, list):
-        raise ValueError(f"{filename} must contain a JSON list, got {type(data).__name__}")
-    return data
-
-
-# serialize first (fails before touching the file), write to a temp file, then swap it in
-# (indent=2 = readable, ensure_ascii=False = keeps Hebrew readable)
-def _save(filename: str, data: list) -> None:
-    text = json.dumps(data, indent=2, ensure_ascii=False)
-    path = DATA_FOLDER / filename
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)  # atomic: the old file is replaced in one step
-
-
-def _course_names() -> list[str]:
-    """Exact names of all existing courses."""
-    return [c["name"] for c in _load(COURSES)]
+from constants import ASSIGNMENTS, COURSES, NOTES
+import storage
 
 
 def _parse_date(value: str) -> date | None:
@@ -53,59 +13,99 @@ def _parse_date(value: str) -> date | None:
         return None
 
 
-# --- read tools ---
+# --- READ/GET TOOLS ---
 
 def get_today() -> str:
     """Returns today's date as YYYY-MM-DD. Use before saving or comparing any date the user gives without a full year (e.g. '15.1'), or relative dates like 'next month'."""
     return date.today().isoformat()
 
 
-def get_courses() -> list[dict]:
+def get_courses() -> list[dict] | str:
     """Returns all courses with lecturer and credits. Use to answer questions about courses, or to find the exact course name before calling another tool."""
-    return _load(COURSES)
+    try:
+        return storage.load(COURSES)
+    except ValueError as e:
+        return f"Error: {e}"
 
 
 def get_assignments(course_name: str) -> list[dict] | str:
     """Returns the assignments of one course, or an error if the course doesn't exist. Use when the user asks about a specific course's assignments. course_name must match exactly a name from get_courses."""
-    if course_name not in _course_names():
-        return f"Error: course '{course_name}' not found"
-    return [a for a in _load(ASSIGNMENTS) if a["course"] == course_name]
+    try:
+        if course_name not in storage.course_names():
+            return f"Error: course '{course_name}' not found"
+        assignments = storage.load(ASSIGNMENTS)
+    except ValueError as e:
+        return f"Error: {e}"
+
+    return [a for a in assignments if a["course"] == course_name]
 
 
-def get_upcoming_deadlines(days: int) -> list[dict]:
+def get_upcoming_deadlines(days: int) -> list[dict] | str:
     """Returns assignments from all courses due within the next `days` days. Use when the user asks what is due soon, this week, or this month."""
+    if days < 0:
+        return "Error: days must be non-negative"
     today = date.today()
     end = today + timedelta(days=days)
-    return [
-        a for a in _load(ASSIGNMENTS)
+    try:
+        assignments = storage.load(ASSIGNMENTS)
+    except ValueError as e:
+        return f"Error: {e}"
+
+    upcoming_assignments = [
+        a for a in assignments
         if (due := _parse_date(a.get("due"))) and today <= due <= end
     ]
+    return upcoming_assignments
 
 
-# --- write tools ---
-# NOTE: no duplicate / course-exists checks on purpose (stage 4 bug)
+# --- WRITE/ADD TOOLS ---
+# NOTE: no duplicate / course-exists checks on purpose
 
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Adds a new course. Returns a confirmation message. Use when the user asks to add or register a course."""
-    courses = _load(COURSES)
+    if credits < 0:
+        return "Error: course credits must be non-negative"
+    if not name.strip():
+        return "Error: course name cannot be empty"
+
+    try:
+        courses = storage.load(COURSES)
+    except ValueError as e:
+        return f"Error: {e}"
+
     courses.append({"name": name, "lecturer": lecturer, "credits": credits})
-    _save(COURSES, courses)
+    storage.save(COURSES, courses)
+
     return f"Course '{name}' added"
 
 
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Adds an assignment to a course. due_date must be YYYY-MM-DD. Returns a confirmation message. Use when the user asks to add an assignment, homework or exercise."""
-    assignments = _load(ASSIGNMENTS)
+    if weight < 0 or weight > 100:
+        return "Error: weight must be in the range [0, 100]"
+    if _parse_date(due_date) is None:
+        return "Error: due_date must be YYYY-MM-DD"
+
+    try:
+        assignments = storage.load(ASSIGNMENTS)
+    except ValueError as e:
+        return f"Error: {e}"
+
     assignments.append({"course": course_name, "title": title, "due": due_date, "weight": weight})
-    _save(ASSIGNMENTS, assignments)
+    storage.save(ASSIGNMENTS, assignments)
     return f"Assignment '{title}' added to '{course_name}'"
 
 
 def add_note(course_name: str, note: str) -> str:
     """Saves a free-text note for a course. Returns a confirmation message. Use when the user asks to remember or write down something about a course."""
-    notes = _load(NOTES)  # empty list if no notes yet
+    try:
+        notes = storage.load(NOTES)  # empty list if no notes yet
+    except ValueError as e:
+        return f"Error: {e}"
+    
     notes.append({"course": course_name, "note": note})
-    _save(NOTES, notes)
+    storage.save(NOTES, notes)
+    
     return f"Note added to '{course_name}'"
 
 
