@@ -3,7 +3,7 @@ import json
 
 import anthropic
 
-from config import MAX_ROUNDS, MAX_TOKENS, MODEL
+from config import MAX_ROUNDS, MAX_TOKENS, MODELS
 from tools import get_assignments, get_courses, get_today
 
 # Tool schemas: what we send to the LLM so it knows what tools exist
@@ -69,7 +69,7 @@ def run(question: str, client: anthropic.Anthropic | None = None) -> None:
 
     for round_no in range(1, MAX_ROUNDS + 1):
         response = client.messages.create(
-            model=MODEL,
+            model=MODELS["sonnet"],
             max_tokens=MAX_TOKENS,
             tools=TOOLS,
             messages=messages,
@@ -83,7 +83,7 @@ def run(question: str, client: anthropic.Anthropic | None = None) -> None:
         print(f"tools: {[b.name for b in tool_calls]}")
         print(f"input_tokens: {tokens}")
 
-        # No more tool calls -> Claude gave us the final answer
+        # No more tool calls -> model gave us the final answer
         if response.stop_reason != "tool_use":
             if response.stop_reason == "max_tokens":
                 print("warning: answer was cut off - raise MAX_TOKENS")
@@ -93,7 +93,7 @@ def run(question: str, client: anthropic.Anthropic | None = None) -> None:
 
         print("---")
 
-        # Append Claude's request and our tool results, then loop for the next round
+        # Append model's request and our tool results, then loop for the next round
         messages.append({"role": "assistant", "content": response.content})
         messages.append({"role": "user", "content": [run_tool(b) for b in tool_calls]})
     else:

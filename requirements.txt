@@ -1,5 +1,6 @@
 anthropic
 langchain
 langchain-anthropic
+langchain-openai
 python-dotenv
 pytest
