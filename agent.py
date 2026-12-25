@@ -6,7 +6,8 @@ from tools import ALL_TOOLS
 
 SYSTEM_PROMPT = (
     "You are a helpful academy study assistant. "
-    "Use the available tools to assist the user with his requests."
+    "Use the available tools to assist the user with his requests. "
+    "DO NOT add an already existing course, and DO NOT add a submission for a non-existing course."
 )
 
 agent = create_agent(
@@ -42,7 +43,14 @@ if __name__ == "__main__":
         "For the Ethics course, add the assignment 'Homework 1' due 15.1, weight 10",
         "Add the Ethics course again",
         "For the Operating Systems course, add the assignment 'Exercise 1' due 20.1, weight 5",
-        "What do I need to submit in the upcoming month?",
+        "What do I need to submit in the upcoming month?"
     ]
     for prompt in prompts:
+        run(prompt)
+
+    prompts_stage6 = [
+        "What are the submissions in course AI-Driven Programming?",
+        "And when do I need to submit the first one?"
+    ]
+    for prompt in prompts_stage6:
         run(prompt)

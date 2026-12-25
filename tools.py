@@ -64,7 +64,6 @@ def get_upcoming_deadlines(days: int) -> list[dict] | str:
 
 
 # --- WRITE/ADD TOOLS ---
-# NOTE: no duplicate / course-exists checks on purpose
 
 @tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
@@ -75,6 +74,8 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
         return "Error: course name cannot be empty"
 
     try:
+        if name in storage.course_names():
+            return f"Error: course '{name}' already exists"
         courses = storage.load(COURSES)
     except ValueError as e:
         return f"Error: {e}"
@@ -94,6 +95,8 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
         return "Error: due_date must be YYYY-MM-DD"
 
     try:
+        if course_name not in storage.course_names():
+            return f"Error: course '{course_name}' not found"
         assignments = storage.load(ASSIGNMENTS)
     except ValueError as e:
         return f"Error: {e}"
@@ -118,6 +121,7 @@ def add_note(course_name: str, note: str) -> str:
 
 # "Export" a list of all available tools, for easy import
 ALL_TOOLS = [get_today, get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note]
+# ALL_TOOLS = [get_courses, get_assignments, get_upcoming_deadlines, add_course, add_assignment, add_note] # for stage 5
 
 if __name__ == "__main__":
     print("today:", get_today.invoke({}))

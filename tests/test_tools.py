@@ -57,3 +57,72 @@ def test_deadlines_skip_bad_dates(tmp_path: Path) -> None:
     deadlines = tools.get_upcoming_deadlines.invoke({"days": 7})
     assert isinstance(deadlines, list)
     assert [a["title"] for a in deadlines] == ["ok"]
+
+
+def test_add_course_rejects_duplicate() -> None:
+    result = tools.add_course.invoke({"name": "DS", "lecturer": "Dr. C", "credits": 4})
+    assert result.startswith("Error:")
+    assert len(tools.get_courses.invoke({})) == 1
+
+
+def test_add_course_validates_inputs() -> None:
+    assert tools.add_course.invoke({"name": "   ", "lecturer": "Dr. X", "credits": 3}).startswith("Error:")
+    assert tools.add_course.invoke({"name": "OS", "lecturer": "Dr. X", "credits": -1}).startswith("Error:")
+    assert len(tools.get_courses.invoke({})) == 1
+
+
+def test_add_assignment_to_existing_course() -> None:
+    result = tools.add_assignment.invoke({
+        "course_name": "DS",
+        "title": "HW 1",
+        "due_date": "2027-01-15",
+        "weight": 10,
+    })
+    assert "added" in result
+    assignments = tools.get_assignments.invoke({"course_name": "DS"})
+    assert isinstance(assignments, list)
+    assert [a["title"] for a in assignments] == ["HW 1"]
+
+
+def test_add_assignment_rejects_missing_or_partial_course() -> None:
+    for bad_name in ("Operating Systems", "ds", "D"):
+        result = tools.add_assignment.invoke({
+            "course_name": bad_name,
+            "title": "HW 1",
+            "due_date": "2027-01-20",
+            "weight": 5,
+        })
+        assert result.startswith("Error:")
+    assert storage.load(constants.ASSIGNMENTS) == []
+
+
+def test_add_assignment_validates_inputs() -> None:
+    for weight in (-1, 101):
+        res = tools.add_assignment.invoke({
+            "course_name": "DS",
+            "title": "HW 1",
+            "due_date": "2027-01-15",
+            "weight": weight,
+        })
+        assert res.startswith("Error:")
+
+    res = tools.add_assignment.invoke({
+        "course_name": "DS",
+        "title": "HW 1",
+        "due_date": "15.1",
+        "weight": 10,
+    })
+    assert res.startswith("Error:")
+    assert storage.load(constants.ASSIGNMENTS) == []
+
+
+def test_write_tools_handle_corrupt_courses_file(tmp_path: Path) -> None:
+    (tmp_path / constants.COURSES).write_text("{broken", encoding="utf-8")
+    assert tools.add_course.invoke({"name": "OS", "lecturer": "Dr. X", "credits": 3}).startswith("Error:")
+    assert tools.add_assignment.invoke({
+        "course_name": "DS",
+        "title": "HW 1",
+        "due_date": "2027-01-15",
+        "weight": 10,
+    }).startswith("Error:")
+
