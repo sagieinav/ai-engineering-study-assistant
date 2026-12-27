@@ -3,8 +3,8 @@ import json
 
 import anthropic
 
-from config import MAX_ROUNDS, MAX_TOKENS, MODELS
-from tools import get_assignments, get_courses, get_today
+from src.config import MAX_ROUNDS, MAX_TOKENS, MODELS
+from src.tools import get_assignments, get_courses, get_today
 
 # Tool schemas: what we send to the LLM so it knows what tools exist
 TOOLS = [

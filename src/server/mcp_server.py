@@ -2,8 +2,8 @@ import sys
 
 from mcp.server.fastmcp import FastMCP
 
-from config import MCP_HOST, MCP_PORT
-from tools import ALL_TOOLS
+from src.config import MCP_HOST, MCP_PORT
+from src.tools import ALL_TOOLS
 
 mcp = FastMCP("StudyAssistant", host=MCP_HOST, port=MCP_PORT)
 

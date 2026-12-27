@@ -3,8 +3,7 @@ from langchain_core.runnables.fallbacks import RunnableWithFallbacks
 from langchain_openai import ChatOpenAI
 import pytest
 
-import config
-import llm
+from src import config, llm
 
 
 def _clear_keys(monkeypatch: pytest.MonkeyPatch) -> None:

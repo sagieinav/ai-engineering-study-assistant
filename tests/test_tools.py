@@ -4,9 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import constants
-import storage
-import tools
+from src import constants, storage, tools
 
 
 def test_unknown_course_returns_error() -> None:

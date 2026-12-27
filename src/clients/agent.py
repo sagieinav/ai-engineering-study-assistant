@@ -1,8 +1,8 @@
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 
-from llm import get_model
-from tools import ALL_TOOLS
+from src.llm import get_model
+from src.tools import ALL_TOOLS
 
 SYSTEM_PROMPT = (
     "You are a helpful academy study assistant. "

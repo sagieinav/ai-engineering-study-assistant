@@ -1,7 +1,7 @@
 """The 7 course-assistant tools. Plain Python, no LLM."""
 from datetime import date, timedelta
-from constants import ASSIGNMENTS, COURSES, NOTES
-import storage
+from src.constants import ASSIGNMENTS, COURSES, NOTES
+from src import storage
 
 # --- HELPERS ---
 ALL_TOOLS = []

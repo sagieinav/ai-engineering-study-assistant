@@ -21,25 +21,25 @@ Fill in at least one API key in `.env`.
 
 - **Stage 1: Direct tool check:**
   ```bash
-  python tools.py
+  python src/tools.py
   ```
 - **Stage 2: Manual loop tool-calling:**
   ```bash
-  python manual_loop.py
+  python src/clients/manual_loop.py
   ```
 - **Stage 3–6: LangChain agent:**
   ```bash
-  python agent.py
+  python src/clients/agent.py
   ```
 
 
 ## Project Structure
 
-- `tools.py` — 7 course/assignment/note tools (`@tool`-decorated)
-- `storage.py` & `constants.py` — atomic JSON persistence under `data/`
-- `config.py` & `llm.py` — environment settings and chat model factory with fallbacks
-- `manual_loop.py` — Stage 2 manual Anthropic tool-calling loop
-- `agent.py` — Stage 3–6 LangChain agent runner
+- `src/tools.py` — 7 course/assignment/note tools (`@tool`-decorated)
+- `src/storage.py` & `src/constants.py` — atomic JSON persistence under `data/`
+- `src/config.py` & `src/llm.py` — environment settings and chat model factory with fallbacks
+- `src/clients/manual_loop.py` — Stage 2 manual Anthropic tool-calling loop
+- `src/clients/agent.py` — Stage 3–6 LangChain agent runner
 - `data/` — `courses.json`, `assignments.json` (and `notes.json`, created at runtime)
 - `tests/` — pytest suite for tools and LLM configuration
 - `submission.pdf` — Part 1 submission report
