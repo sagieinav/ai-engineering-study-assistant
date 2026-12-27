@@ -9,3 +9,5 @@ langchain-openai
 
 langchain[mcp]>=1.4,<2
 mcp>=2,<3
+
+-e .

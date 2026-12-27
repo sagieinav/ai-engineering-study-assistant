@@ -3,6 +3,7 @@ import json
 
 import anthropic
 
+from src.clients.prompts import MANUAL_LOOP_PROMPTS
 from src.config import MAX_ROUNDS, MAX_TOKENS, MODELS
 from src.tools import get_assignments, get_courses, get_today
 
@@ -104,5 +105,5 @@ def run(question: str, client: anthropic.Anthropic | None = None) -> None:
 
 if __name__ == "__main__":
     api_client = anthropic.Anthropic()
-    run("Which courses am I taking?", api_client)
-    run("How many assignments do I have in total, across all courses?", api_client)
+    for prompt in MANUAL_LOOP_PROMPTS:
+        run(prompt, api_client)
