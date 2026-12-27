@@ -113,6 +113,8 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 def add_note(course_name: str, note: str) -> str:
     """Saves a free-text note for a course. Returns a confirmation message. Use when the user asks to remember or write down something about a course."""
     try:
+        if course_name not in storage.course_names():
+            return f"Error: course '{course_name}' not found"
         notes = storage.load(NOTES)  # empty list if no notes yet
     except ValueError as e:
         return f"Error: {e}"
