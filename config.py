@@ -28,3 +28,9 @@ MODEL_CONFIGS: list[ModelConfig] = [
 
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "1024"))
 MAX_ROUNDS = int(os.getenv("MAX_ROUNDS", "8"))
+
+
+# --- MCP settings ---
+MCP_HOST = os.getenv("MCP_HOST", "localhost")
+MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
+MCP_URL = os.getenv("MCP_URL", f"http://{MCP_HOST}:{MCP_PORT}/mcp")
