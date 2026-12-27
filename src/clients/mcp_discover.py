@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -12,15 +13,19 @@ def print_available_mcp_tools(tools: list[Tool]) -> None:
         print("----------")
         print(f"name: {tool.name}")
         print(f"description: {tool.description}")
-        print(f"schema: {tool.inputSchema}")
+        print(f"input schema: {json.dumps(tool.input_schema, indent=2)}")
+        print(f"output schema: {json.dumps(tool.output_schema, indent=2)}")
 
-async def discover_mcp_tools() -> None:
-    async with streamable_http_client(MCP_URL) as (r, w, _):
+async def discover_mcp_tools() -> list[Tool]:
+    async with streamable_http_client(MCP_URL) as (r, w):
         async with ClientSession(r, w) as session:
             await session.initialize()
-            tools = (await session.list_tools()).tools
-            print_available_mcp_tools(tools)
+            return (await session.list_tools()).tools
+
+async def main() -> None:
+    tools = await discover_mcp_tools()
+    print_available_mcp_tools(tools)
 
 
 if __name__ == "__main__":
-    asyncio.run(discover_mcp_tools())
+    asyncio.run(main())

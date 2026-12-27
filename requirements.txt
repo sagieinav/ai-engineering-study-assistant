@@ -1,8 +1,11 @@
-anthropic
-langchain
-langchain-anthropic
-langchain-openai
 python-dotenv
 pytest
-mcp
-langchain-mcp-adapters
+
+anthropic
+
+langchain-anthropic
+langchain-openai
+
+
+langchain[mcp]>=1.4,<2
+mcp>=2,<3
