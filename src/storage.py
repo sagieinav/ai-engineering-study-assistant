@@ -2,7 +2,7 @@
 import json
 import os
 
-import constants
+from src import constants
 
 
 # read a JSON list from DATA_FOLDER

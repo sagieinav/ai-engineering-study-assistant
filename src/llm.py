@@ -1,7 +1,7 @@
 import os
 from typing import Any
-from config import MODEL_CONFIGS, MAX_TOKENS
 from langchain.chat_models import init_chat_model
+from src.config import MODEL_CONFIGS, MAX_TOKENS
 
 def get_model():
     """Build available chat models in priority order and chain them with fallbacks."""

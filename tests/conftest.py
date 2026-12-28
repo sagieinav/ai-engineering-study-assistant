@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import constants
+from src import constants
 
 
 @pytest.fixture(autouse=True)
