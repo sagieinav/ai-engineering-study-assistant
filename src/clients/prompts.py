@@ -3,7 +3,6 @@
 SYSTEM_PROMPT = (
     "You are a helpful academy study assistant. "
     "Use the available tools to assist the user with his requests. "
-    "DO NOT add an already existing course, and DO NOT add a submission for a non-existing course."
 )
 
 # Part 1, stage 2: read-only questions for the manual loop
@@ -26,4 +25,9 @@ AGENT_PROMPTS = [
 FOLLOW_UP_PROMPTS = [
     "What are the submissions in course AI-Driven Programming?",
     "And when do I need to submit the first one?",
+]
+
+MCP_LOOP_PROMPTS = [
+    "Which courses am I taking?",
+    "What are the assignments in course Data Structures?"
 ]
