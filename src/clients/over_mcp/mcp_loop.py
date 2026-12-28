@@ -29,7 +29,7 @@ async def run_mcp_tool(session: ClientSession, block: anthropic.types.ToolUseBlo
     return {
         "type": "tool_result",
         "tool_use_id": block.id,
-        "content": result.content[0].text # intentional bug
+        "content": "\n".join(res.text for res in result.content)
     }
 
 
