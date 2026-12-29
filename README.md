@@ -14,11 +14,12 @@ Backed by atomic JSON persistence, provider-agnostic model fallbacks, and pytest
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install -e .
 cp .env.example .env
 ```
 
-Fill in at least one API key in `.env` (`ANTHROPIC_API_KEY`, `ANTHROPIC_API_KEY_FALLBACK`, or `OPENROUTER_API_KEY`).
+Fill in at least one API key in `.env` (`ANTHROPIC_API_KEY`, `ANTHROPIC_API_KEY_FALLBACK`, or `OPENROUTER_API_KEY`) for `agent.py`. Note: `mcp_loop.py` and the Part 1 `local/manual_loop.py` call the Anthropic SDK directly and require `ANTHROPIC_API_KEY`.
+
+> The committed `data/courses.json` and `data/assignments.json` files include sample records from the Part 1–2 runs. Replace their contents with `[]` if you want to start from an empty slate.
 
 ## How to Run
 

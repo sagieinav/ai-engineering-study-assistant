@@ -15,5 +15,7 @@ if __name__ == "__main__":
     transport = sys.argv[1] if len(sys.argv) > 1 else "streamable-http"
     if transport == "stdio":
         mcp.run(transport="stdio")
+    elif transport in ("http", "streamable-http"):
+        mcp.run(transport="streamable-http", host=MCP_HOST, port=MCP_PORT)
     else:
-        mcp.run(transport=transport, host=MCP_HOST, port=MCP_PORT)
+        sys.exit(f"Usage: python {sys.argv[0]} [streamable-http|http|stdio]")

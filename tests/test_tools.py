@@ -7,6 +7,16 @@ import pytest
 from src import constants, storage, tools
 
 
+def test_get_today_returns_iso_date() -> None:
+    assert tools.get_today() == date.today().isoformat()
+
+
+def test_deadlines_reject_negative_days() -> None:
+    result = tools.get_upcoming_deadlines(-1)
+    assert isinstance(result, str)
+    assert result.startswith("Error:")
+
+
 def test_unknown_course_returns_error() -> None:
     result = tools.get_assignments("Nope")
     assert isinstance(result, str)
@@ -63,14 +73,32 @@ def test_deadlines_skip_bad_dates(tmp_path: Path) -> None:
     assert [a["title"] for a in deadlines] == ["ok"]
 
 
+def test_deadlines_sorted_by_due_date(tmp_path: Path) -> None:
+    d1 = (date.today() + timedelta(days=1)).isoformat()
+    d5 = (date.today() + timedelta(days=5)).isoformat()
+    d3 = (date.today() + timedelta(days=3)).isoformat()
+    (tmp_path / constants.ASSIGNMENTS).write_text(
+        json.dumps([
+            {"course": "DS", "title": "third", "due": d5, "weight": 5},
+            {"course": "DS", "title": "first", "due": d1, "weight": 5},
+            {"course": "DS", "title": "second", "due": d3, "weight": 5},
+        ]),
+        encoding="utf-8",
+    )
+    deadlines = tools.get_upcoming_deadlines(7)
+    assert isinstance(deadlines, list)
+    assert [a["title"] for a in deadlines] == ["first", "second", "third"]
+
+
 def test_add_course_rejects_duplicate() -> None:
-    result = tools.add_course("DS", "Dr. C", 4)
-    assert result.startswith("Error:")
+    assert tools.add_course("DS", "Dr. C", 4).startswith("Error:")
+    assert tools.add_course("ds", "Dr. C", 4).startswith("Error:")
     assert len(tools.get_courses()) == 1
 
 
 def test_add_course_validates_inputs() -> None:
     assert tools.add_course("   ", "Dr. X", 3).startswith("Error:")
+    assert tools.add_course("OS", "   ", 3).startswith("Error:")
     assert tools.add_course("OS", "Dr. X", -1).startswith("Error:")
     assert len(tools.get_courses()) == 1
 
@@ -112,12 +140,26 @@ def test_add_assignment_validates_inputs() -> None:
 
     res = tools.add_assignment(
         course_name="DS",
+        title="   ",
+        due_date="2027-01-15",
+        weight=10,
+    )
+    assert res.startswith("Error:")
+
+    res = tools.add_assignment(
+        course_name="DS",
         title="HW 1",
         due_date="15.1",
         weight=10,
     )
     assert res.startswith("Error:")
     assert storage.load(constants.ASSIGNMENTS) == []
+
+
+def test_add_note_rejects_empty_note() -> None:
+    result = tools.add_note("DS", "   ")
+    assert result.startswith("Error:")
+    assert storage.load(constants.NOTES) == []
 
 
 def test_write_tools_handle_corrupt_courses_file(tmp_path: Path) -> None:

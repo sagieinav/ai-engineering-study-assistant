@@ -8,7 +8,6 @@ ALL_TOOLS = []
 def register_tool(fn):
     ALL_TOOLS.append(fn)
     return fn
-    
 
 def _parse_date(value: str) -> date | None:
     """'YYYY-MM-DD' -> date; anything else -> None (so one bad record can't break a tool)."""
@@ -63,6 +62,7 @@ def get_upcoming_deadlines(days: int) -> list[dict] | str:
         a for a in assignments
         if (due := _parse_date(a.get("due"))) and today <= due <= end
     ]
+    upcoming_assignments.sort(key=lambda a: a["due"])
     return upcoming_assignments
 
 
@@ -75,9 +75,11 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
         return "Error: course credits must be non-negative"
     if not name.strip():
         return "Error: course name cannot be empty"
+    if not lecturer.strip():
+        return "Error: lecturer name cannot be empty"
 
     try:
-        if name in storage.course_names():
+        if any(c.casefold() == name.casefold() for c in storage.course_names()):
             return f"Error: course '{name}' already exists"
         courses = storage.load(COURSES)
     except ValueError as e:
@@ -92,6 +94,8 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
 @register_tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Adds an assignment to a course. due_date must be YYYY-MM-DD. Returns a confirmation message. Use when the user asks to add an assignment, homework or exercise."""
+    if not title.strip():
+        return "Error: assignment title cannot be empty"
     if weight < 0 or weight > 100:
         return "Error: weight must be in the range [0, 100]"
     if _parse_date(due_date) is None:
@@ -112,16 +116,18 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 @register_tool
 def add_note(course_name: str, note: str) -> str:
     """Saves a free-text note for a course. Returns a confirmation message. Use when the user asks to remember or write down something about a course."""
+    if not note.strip():
+        return "Error: note cannot be empty"
     try:
         if course_name not in storage.course_names():
             return f"Error: course '{course_name}' not found"
         notes = storage.load(NOTES)  # empty list if no notes yet
     except ValueError as e:
         return f"Error: {e}"
-    
+
     notes.append({"course": course_name, "note": note})
     storage.save(NOTES, notes)
-    
+
     return f"Note added to '{course_name}'"
 
 

@@ -21,15 +21,17 @@ def to_anthropic_tools(tools: list[Tool]) -> list[dict]:
         for tool in tools
     ]
 
-    
+
 async def run_mcp_tool(session: ClientSession, block: anthropic.types.ToolUseBlock) -> dict:
     result = await session.call_tool(block.name, block.input)
     print(f"tool: {block.name} | args: {block.input}")
     print(f"raw result.content: {result.content}")
+    parts = [b.text for b in result.content if b.type == "text"]
     return {
         "type": "tool_result",
         "tool_use_id": block.id,
-        "content": "\n".join(res.text for res in result.content)
+        "content": "\n".join(parts) or "No results found.",
+        "is_error": result.is_error,
     }
 
 
