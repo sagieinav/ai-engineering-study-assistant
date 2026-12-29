@@ -5,7 +5,8 @@
 
 # AI Engineering Study Assistant
 
-An agentic study assistant in Python for managing courses, assignments, notes, and deadlines in natural language. Seven plain-Python tools are exposed over an **MCP v2** server (`streamable-http` and `stdio`) and consumed by a discovery client, a manual Anthropic tool-calling loop, a LangChain interactive chat agent, and Claude Desktop — backed by atomic JSON persistence, provider-agnostic model fallbacks, and pytest coverage.
+An agentic study assistant in Python for managing courses, assignments, notes, and deadlines in natural language. Seven plain-Python tools are exposed over an **MCP v2** server (`streamable-http` and `stdio`) and consumed by a discovery client, a manual Anthropic tool-calling loop, a LangChain interactive chat agent, and Claude Desktop.
+Backed by atomic JSON persistence, provider-agnostic model fallbacks, and pytest coverage.
 
 ## Setup
 
@@ -31,7 +32,6 @@ Spawns the MCP server automatically as a child process (no separate server termi
 python src/clients/over_mcp/agent.py
 ```
 
-Type `exit` (or `Ctrl+C`) to quit.
 
 ### Over `streamable-http` (two terminals)
 
@@ -39,7 +39,7 @@ Type `exit` (or `Ctrl+C`) to quit.
    ```bash
    python src/server/mcp_server.py
    ```
-   Restart the server after changing its code.
+
 
 2. **Terminal 2 — run any MCP client:**
    ```bash
@@ -63,12 +63,6 @@ Add the server to `claude_desktop_config.json` (*Settings → Developer → Edit
 }
 ```
 
-### Tests
-
-```bash
-pytest -q
-```
-
 ## Architecture & Project Structure
 
 ```text
@@ -85,22 +79,22 @@ Claude Desktop / agent.py / mcp_loop.py / discover_tools.py
 .
 ├── src/
 │   ├── server/
-│   │   └── mcp_server.py — MCP v2 server (streamable-http default, or stdio)
+│   │   └── mcp_server.py —> MCP v2 server (streamable-http default, or stdio)
 │   ├── clients/
 │   │   ├── over_mcp/
-│   │   │   ├── discover_tools.py — prints all 7 tools and their input_schema
-│   │   │   ├── mcp_loop.py — manual Anthropic tool-calling loop over MCP
-│   │   │   └── agent.py — LangChain interactive chat with history (stdio / http)
+│   │   │   ├── discover_tools.py —> prints all 7 tools and their input_schema
+│   │   │   ├── mcp_loop.py —> manual Anthropic tool-calling loop over MCP
+│   │   │   └── agent.py —> LangChain interactive chat with history (stdio / http)
 │   │   ├── local/ — Part 1 reference clients (direct tool imports)
-│   │   └── prompts.py — shared system prompt and test prompts
-│   ├── tools.py — 7 plain-Python tools registered in ALL_TOOLS
-│   ├── storage.py — atomic JSON load/save helpers
-│   ├── config.py — env settings, model fallbacks, and MCP URL
-│   ├── constants.py — project paths and data filenames
-│   └── llm.py — provider-agnostic chat model factory
-├── data/ — courses.json, assignments.json (and notes.json at runtime)
-├── tests/ — pytest suite for tools, MCP server, and LLM config
-├── screenshots/ — Stage 3 bug capture and Stage 5–6 verification screenshots
-├── submission.pdf — Part 1 report
-└── submission2.pdf — Part 2 report
+│   │   └── prompts.py —> shared system prompt and test prompts
+│   ├── tools.py —> 7 plain-Python tools registered in ALL_TOOLS
+│   ├── storage.py —> atomic JSON load/save helpers
+│   ├── config.py —> env settings, model fallbacks, and MCP URL
+│   ├── constants.py —> project paths and data filenames
+│   └── llm.py —> provider-agnostic chat model factory
+├── data/ —> courses.json, assignments.json (and notes.json at runtime)
+├── tests/ —> pytest suite for tools, MCP server, and LLM config
+├── screenshots/ —> Stage 3 bug capture and Stage 5–6 verification screenshots
+├── submission.pdf —> Part 1 report
+└── submission2.pdf —> Part 2 report
 ```
