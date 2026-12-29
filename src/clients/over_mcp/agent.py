@@ -1,44 +1,46 @@
 import asyncio
 
 import sys
-from pathlib import Path
 
 from langchain.agents import create_agent
 from langchain.mcp import MCPAdapter
+from langchain_core.messages import AIMessage
 
-from src.clients.prompts import  SYSTEM_PROMPT
+
+from src.config import MCP_URL, MCP_STDIO_CONFIG
+from src.clients.prompts import SYSTEM_PROMPT
 from src.llm import get_model
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-SERVER_SCRIPT = PROJECT_ROOT / "src" / "server" / "mcp_server.py"
-
-
-STDIO_CONFIG = {
-    "mcpServers": {
-        "courses": {
-            "command":sys.executable,
-            "args": [str(SERVER_SCRIPT), "stdio"],
-            }
-        }
-    }
 
 async def chat_loop(agent) -> None:
     messages = []
     while True:
-        user_input = input("\nYou: ").strip()
-        if not user_input or user_input.lower() == "exit":
+        try:
+            user_input = input("\nYou: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            break
+        if not user_input:
+            continue
+        if user_input.lower() == "exit":
             break
         messages.append({"role": "user", "content": user_input})
         print(f"[sending {len(messages)} messages to agent]")
 
+        prev_len = len(messages)
         result = await agent.ainvoke({"messages": messages})
+        for msg in result["messages"][prev_len:]:
+            if isinstance(msg, AIMessage):
+                for tc in msg.tool_calls:
+                    print(f"  -> {tc['name']}({tc['args']})")
         messages = result["messages"]
 
         print(result["messages"][-1].text)
 
 
 async def main() -> None:
-    async with MCPAdapter(STDIO_CONFIG) as adapter:
+    transport = sys.argv[1] if len(sys.argv) > 1 else "stdio"
+    target = MCP_URL if transport in ("http", "streamable-http") else MCP_STDIO_CONFIG
+    async with MCPAdapter(target) as adapter:
         tools = await adapter.list_tools()
         agent = create_agent(model=get_model(), tools=tools, system_prompt=SYSTEM_PROMPT)
         await chat_loop(agent)

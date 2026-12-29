@@ -1,7 +1,10 @@
 """Project settings in one place. Values come from .env, with safe defaults."""
 import os
+import sys
 from dotenv import load_dotenv
 from dataclasses import dataclass
+
+from src.constants import SERVER_SCRIPT
 
 load_dotenv()
 
@@ -34,3 +37,11 @@ MAX_ROUNDS = int(os.getenv("MAX_ROUNDS", "8"))
 MCP_HOST = os.getenv("MCP_HOST", "localhost")
 MCP_PORT = int(os.getenv("MCP_PORT", "8001"))
 MCP_URL = os.getenv("MCP_URL", f"http://{MCP_HOST}:{MCP_PORT}/mcp")
+MCP_STDIO_CONFIG = {
+    "mcpServers": {
+        "courses": {
+            "command": sys.executable,
+            "args": [str(SERVER_SCRIPT), "stdio"],
+        }
+    }
+}
