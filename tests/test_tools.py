@@ -25,6 +25,12 @@ def test_first_note_creates_file() -> None:
     assert storage.load(constants.NOTES) == [{"course": "DS", "note": "hello"}]
 
 
+def test_add_note_rejects_unknown_course() -> None:
+    result = tools.add_note("Operating Systems", "hello")
+    assert result.startswith("Error:")
+    assert storage.load(constants.NOTES) == []
+
+
 def test_bad_data_does_not_wipe_file() -> None:
     before = tools.get_courses()
     with pytest.raises(TypeError):
@@ -123,4 +129,5 @@ def test_write_tools_handle_corrupt_courses_file(tmp_path: Path) -> None:
         due_date="2027-01-15",
         weight=10,
     ).startswith("Error:")
+    assert tools.add_note("DS", "hello").startswith("Error:")
 

@@ -13,5 +13,15 @@
     "name": "Ethics",
     "lecturer": "Dr. David Statter",
     "credits": 2
+  },
+  {
+    "name": "Algorithms",
+    "lecturer": "Dr. Levi",
+    "credits": 4
+  },
+  {
+    "name": "Object-Oriented Programming",
+    "lecturer": "Keren Kalif",
+    "credits": 3
   }
 ]
