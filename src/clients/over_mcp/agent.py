@@ -39,7 +39,12 @@ async def chat_loop(agent) -> None:
 
 async def main() -> None:
     transport = sys.argv[1] if len(sys.argv) > 1 else "stdio"
-    target = MCP_URL if transport in ("http", "streamable-http") else MCP_STDIO_CONFIG
+    if transport == "stdio":
+        target = MCP_STDIO_CONFIG
+    elif transport in ("http", "streamable-http"):
+        target = MCP_URL
+    else:
+        sys.exit(f"Usage: python {sys.argv[0]} [stdio|http|streamable-http]")
     async with MCPAdapter(target) as adapter:
         tools = await adapter.list_tools()
         agent = create_agent(model=get_model(), tools=tools, system_prompt=SYSTEM_PROMPT)
